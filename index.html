@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DashLX Early Demo Decision Toolkit</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  :root {
+    --color-bg: #ffffff;
+    --color-bg-secondary: #f7f6f3;
+    --color-bg-tertiary: #f0efe9;
+    --color-text: #1a1a18;
+    --color-text-secondary: #5a5a56;
+    --color-text-tertiary: #8a8a85;
+    --color-border: rgba(0,0,0,0.12);
+    --color-border-mid: rgba(0,0,0,0.22);
+    --color-purple-light: #EEEDFE;
+    --color-purple-mid: #7F77DD;
+    --color-purple-dark: #3C3489;
+    --color-teal-light: #E1F5EE;
+    --color-teal-mid: #1D9E75;
+    --color-teal-dark: #085041;
+    --color-coral-light: #FAECE7;
+    --color-coral-mid: #D85A30;
+    --color-coral-dark: #993C1D;
+    --color-amber-light: #FAEEDA;
+    --color-amber-mid: #BA7517;
+    --color-amber-dark: #633806;
+    --color-green-light: #EAF3DE;
+    --color-green-mid: #639922;
+    --color-green-dark: #27500A;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-bg: #1c1c1a;
+      --color-bg-secondary: #252523;
+      --color-bg-tertiary: #2e2e2b;
+      --color-text: #f0efea;
+      --color-text-secondary: #a0a09a;
+      --color-text-tertiary: #6a6a65;
+      --color-border: rgba(255,255,255,0.1);
+      --color-border-mid: rgba(255,255,255,0.2);
+      --color-purple-light: #26215C;
+      --color-purple-mid: #AFA9EC;
+      --color-purple-dark: #EEEDFE;
+      --color-teal-light: #04342C;
+      --color-teal-mid: #5DCAA5;
+      --color-teal-dark: #E1F5EE;
+      --color-coral-light: #4A1B0C;
+      --color-coral-mid: #F0997B;
+      --color-coral-dark: #FAECE7;
+      --color-amber-light: #412402;
+      --color-amber-mid: #EF9F27;
+      --color-amber-dark: #FAEEDA;
+      --color-green-light: #173404;
+      --color-green-mid: #97C459;
+      --color-green-dark: #EAF3DE;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--color-bg);
+    color: var(--color-text);
+    line-height: 1.6;
+    font-size: 15px;
+    padding: 32px 24px 64px;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+  h1 { font-size: 22px; font-weight: 500; margin-bottom: 6px; }
+  h2 { font-size: 17px; font-weight: 500; margin-bottom: 4px; }
+  h3 { font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.05em; }
+
+  .meta { font-size: 13px; color: var(--color-text-tertiary); margin-bottom: 28px; }
+
+  .progress-bar {
+    display: flex; gap: 4px; margin-bottom: 32px;
+    align-items: center;
+  }
+  .progress-step {
+    flex: 1; height: 3px; background: var(--color-border);
+    border-radius: 99px; transition: background 0.3s;
+  }
+  .progress-step.active { background: var(--color-purple-mid); }
+  .progress-step.done { background: var(--color-teal-mid); }
+  .progress-label {
+    font-size: 12px; color: var(--color-text-tertiary);
+    white-space: nowrap; margin-left: 8px;
+  }
+
+  .panel {
+    background: var(--color-bg);
+    border: 0.5px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .panel-header {
+    display: flex; align-items: flex-start; gap: 12px;
+    margin-bottom: 16px;
+  }
+  .step-badge {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 500; flex-shrink: 0;
+    background: var(--color-purple-light);
+    color: var(--color-purple-dark);
+  }
+  .step-badge.done {
+    background: var(--color-teal-light);
+    color: var(--color-teal-dark);
+  }
+
+  .insight-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px; margin-bottom: 16px;
+  }
+  .insight-card {
+    background: var(--color-bg-secondary);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .insight-card .label {
+    font-size: 11px; color: var(--color-text-tertiary);
+    text-transform: uppercase; letter-spacing: 0.05em;
+    margin-bottom: 4px;
+  }
+  .insight-card .value {
+    font-size: 18px; font-weight: 500;
+    color: var(--color-text);
+  }
+  .insight-card .sub {
+    font-size: 12px; color: var(--color-text-secondary);
+    margin-top: 2px;
+  }
+
+  .quote-block {
+    border-left: 2px solid var(--color-coral-mid);
+    padding: 10px 14px;
+    background: var(--color-coral-light);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-style: italic;
+    color: var(--color-coral-dark);
+  }
+  .quote-block .attribution {
+    font-style: normal; font-size: 11px;
+    color: var(--color-text-tertiary);
+    margin-top: 4px;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .option-card {
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    position: relative;
+  }
+  .option-card:hover { border-color: var(--color-border-mid); }
+  .option-card.selected {
+    border-color: var(--color-purple-mid);
+    background: var(--color-purple-light);
+  }
+  .option-card .option-icon {
+    font-size: 20px; margin-bottom: 10px;
+    color: var(--color-text-secondary);
+  }
+  .option-card.selected .option-icon { color: var(--color-purple-mid); }
+  .option-card .option-title {
+    font-size: 14px; font-weight: 500; margin-bottom: 4px;
+  }
+  .option-card .option-desc {
+    font-size: 12px; color: var(--color-text-secondary);
+    line-height: 1.5;
+  }
+  .option-card .evidence-tag {
+    display: inline-block; margin-top: 8px;
+    font-size: 10px; padding: 2px 8px;
+    border-radius: 99px; font-weight: 500;
+    background: var(--color-teal-light);
+    color: var(--color-teal-dark);
+  }
+  .option-card .risk-tag {
+    display: inline-block; margin-top: 8px;
+    font-size: 10px; padding: 2px 8px;
+    border-radius: 99px; font-weight: 500;
+    background: var(--color-amber-light);
+    color: var(--color-amber-dark);
+  }
+  .option-card .check {
+    position: absolute; top: 12px; right: 12px;
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 1.5px solid var(--color-border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+  }
+  .option-card.selected .check {
+    background: var(--color-purple-mid);
+    border-color: var(--color-purple-mid);
+    color: white;
+  }
+
+  .divider {
+    height: 0.5px; background: var(--color-border);
+    margin: 20px 0;
+  }
+
+  .pain-point-list {
+    display: flex; flex-direction: column; gap: 8px;
+    margin-top: 12px;
+  }
+  .pain-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 12px;
+    background: var(--color-bg-secondary);
+    border-radius: var(--radius);
+  }
+  .pain-icon {
+    font-size: 16px; color: var(--color-coral-mid);
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .pain-text { font-size: 13px; }
+  .pain-source {
+    font-size: 11px; color: var(--color-text-tertiary);
+    margin-top: 2px;
+  }
+
+  .messaging-struggle-list {
+    display: flex; flex-direction: column; gap: 8px;
+    margin-top: 12px;
+  }
+  .struggle-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 12px;
+    background: var(--color-amber-light);
+    border-radius: var(--radius);
+  }
+  .struggle-icon {
+    font-size: 16px; color: var(--color-amber-mid);
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .struggle-text { font-size: 13px; color: var(--color-amber-dark); }
+
+  .nav-row {
+    display: flex; justify-content: space-between;
+    align-items: center; margin-top: 24px;
+  }
+  button {
+    padding: 9px 20px; border-radius: var(--radius);
+    border: 1px solid var(--color-border-mid);
+    background: var(--color-bg); color: var(--color-text);
+    cursor: pointer; font-size: 14px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: background 0.15s;
+  }
+  button:hover { background: var(--color-bg-secondary); }
+  button.primary {
+    background: var(--color-purple-mid);
+    border-color: var(--color-purple-mid);
+    color: white;
+  }
+  button.primary:hover { opacity: 0.9; }
+  button:disabled { opacity: 0.4; cursor: default; }
+
+  .section-hidden { display: none; }
+
+  .spec-block {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 20px 24px;
+    margin-bottom: 12px;
+  }
+  .spec-block h4 {
+    font-size: 13px; font-weight: 500;
+    color: var(--color-text-secondary);
+    text-transform: uppercase; letter-spacing: 0.05em;
+    margin-bottom: 10px;
+  }
+  .spec-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 8px 0;
+    border-bottom: 0.5px solid var(--color-border);
+  }
+  .spec-item:last-child { border-bottom: none; }
+  .spec-label {
+    font-size: 12px; color: var(--color-text-tertiary);
+    width: 120px; flex-shrink: 0; padding-top: 1px;
+  }
+  .spec-value { font-size: 13px; color: var(--color-text); flex: 1; }
+
+  .summary-selection {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;
+  }
+  .selection-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 12px; border-radius: 99px;
+    font-size: 12px; font-weight: 500;
+    background: var(--color-purple-light);
+    color: var(--color-purple-dark);
+  }
+
+  .flow-diagram {
+    display: flex; align-items: center; gap: 0;
+    margin: 16px 0; overflow-x: auto; padding-bottom: 4px;
+  }
+  .flow-node {
+    flex-shrink: 0; padding: 10px 14px;
+    border-radius: var(--radius);
+    font-size: 12px; font-weight: 500;
+    text-align: center;
+    min-width: 100px;
+  }
+  .flow-arrow {
+    flex-shrink: 0; color: var(--color-text-tertiary);
+    font-size: 18px; margin: 0 2px;
+  }
+  .fn-purple { background: var(--color-purple-light); color: var(--color-purple-dark); }
+  .fn-teal { background: var(--color-teal-light); color: var(--color-teal-dark); }
+  .fn-coral { background: var(--color-coral-light); color: var(--color-coral-dark); }
+  .fn-amber { background: var(--color-amber-light); color: var(--color-amber-dark); }
+  .fn-green { background: var(--color-green-light); color: var(--color-green-dark); }
+
+  .stall-indicator {
+    margin: 16px 0;
+    display: flex; align-items: center; gap: 0;
+  }
+  .stall-stage {
+    flex: 1; text-align: center; font-size: 11px;
+    padding: 8px 4px;
+  }
+  .stall-stage.stall {
+    background: var(--color-amber-light);
+    color: var(--color-amber-dark);
+    border-radius: var(--radius);
+    font-weight: 500;
+    position: relative;
+  }
+  .stall-stage.stall::after {
+    content: '⚠ deals stall here';
+    display: block; font-size: 10px;
+    color: var(--color-amber-mid);
+  }
+
+  .slide-section { display: none; }
+  .slide-section.active { display: block; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<h2 class="sr-only" style="position:absolute;left:-9999px">DashLX Early Demo Decision Toolkit — structured decision framework for designing an early-stage interactive demo</h2>
+
+<div style="margin-bottom: 8px; display: flex; align-items: center; gap: 10px;">
+  <div style="font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-tertiary);">Decision toolkit</div>
+  <div style="width: 1px; height: 12px; background: var(--color-border);"></div>
+  <div style="font-size: 11px; color: var(--color-text-tertiary);">Grounded in Slack, Gong &amp; HubSpot intelligence</div>
+</div>
+
+<h1>DashLX early-stage demo design</h1>
+<div class="meta">Structured decision framework &mdash; what to build in Claude Design for post-discovery communication</div>
+
+<div class="progress-bar" id="progressBar">
+  <div class="progress-step active" id="pb0"></div>
+  <div class="progress-step" id="pb1"></div>
+  <div class="progress-step" id="pb2"></div>
+  <div class="progress-step" id="pb3"></div>
+  <div class="progress-step" id="pb4"></div>
+  <div class="progress-step" id="pb5"></div>
+  <div class="progress-label" id="progressLabel">Step 1 of 6</div>
+</div>
+
+<div id="app">
+
+<!-- ======== STEP 0: SITUATION ======== -->
+<div class="slide-section active" id="step0">
+  <div class="panel">
+    <div class="panel-header">
+      <div class="step-badge">1</div>
+      <div>
+        <h2>The situation, grounded in your data</h2>
+        <div style="font-size: 13px; color: var(--color-text-secondary); margin-top: 2px;">What Slack, Gong &amp; HubSpot actually say. Read this before making any choices.</div>
+      </div>
+    </div>
+
+    <h3>Where deals stall</h3>
+    <div style="font-size: 13px; color: var(--color-text-secondary); margin-bottom: 10px;">5 pipeline stages &mdash; Teymour flagged the exact break in #marketing</div>
+    <div style="display: flex; gap: 0; margin-bottom: 20px;">
+      <div style="flex: 1; font-size: 11px; text-align: center; padding: 8px 4px; background: var(--color-teal-light); color: var(--color-teal-dark); border-radius: 8px 0 0 8px;">Discovery</div>
+      <div style="flex: 1; font-size: 11px; text-align: center; padding: 8px 4px; border: 0.5px solid var(--color-border);">Custom Demo &amp; Value Prop</div>
+      <div style="flex: 1; font-size: 11px; text-align: center; padding: 8px 4px; background: var(--color-amber-light); color: var(--color-amber-dark); font-weight: 500; position: relative;">
+        Buying Power &amp; Business Case
+        <div style="font-size: 10px; color: var(--color-amber-mid); font-weight: 400; margin-top: 2px;">⚠ stalls here</div>
+      </div>
+      <div style="flex: 1; font-size: 11px; text-align: center; padding: 8px 4px; border: 0.5px solid var(--color-border);">Finalizing</div>
+      <div style="flex: 1; font-size: 11px; text-align: center; padding: 8px 4px; background: var(--color-green-light); color: var(--color-green-dark); border-radius: 0 8px 8px 0;">Closed Won</div>
+    </div>
+
+    <div class="quote-block">
+      "Deals stall between Customer Demo and Buying Power. This is after stakeholders understand what DashLX is but are unclear on how to deploy it."
+      <div class="attribution">— Teymour, #marketing</div>
+    </div>
+
+    <div class="divider"></div>
+    <h3>Top external pain points (from prospects &amp; customers)</h3>
+    <div class="pain-point-list">
+      <div class="pain-row">
+        <i class="ti ti-device-watch pain-icon" aria-hidden="true"></i>
+        <div>
+          <div class="pain-text">Wear test data is too shallow — "did the shoe pass?" not "who is this runner?"</div>
+          <div class="pain-source">New Balance (Gong) &amp; lululemon (Gong)</div>
+        </div>
+      </div>
+      <div class="pain-row">
+        <i class="ti ti-ghost pain-icon" aria-hidden="true"></i>
+        <div>
+          <div class="pain-text">Post-purchase "own and use" journey completely untouched — brands go dark after the sale</div>
+          <div class="pain-source">New Balance (Gong): "We haven't even touched the last [stage]"</div>
+        </div>
+      </div>
+      <div class="pain-row">
+        <i class="ti ti-lock pain-icon" aria-hidden="true"></i>
+        <div>
+          <div class="pain-text">CRM &amp; loyalty programs are transactional, not experiential — "based off discount, not premium experience"</div>
+          <div class="pain-source">New Balance (Gong): "our CRM capabilities for a $9B brand are not nearly where they need to be"</div>
+        </div>
+      </div>
+      <div class="pain-row">
+        <i class="ti ti-copy pain-icon" aria-hidden="true"></i>
+        <div>
+          <div class="pain-text">Product differentiation crisis — "walking around the trade show, everything is the same"</div>
+          <div class="pain-source">New Balance at TRE (Gong)</div>
+        </div>
+      </div>
+      <div class="pain-row">
+        <i class="ti ti-user-x pain-icon" aria-hidden="true"></i>
+        <div>
+          <div class="pain-text">Younger consumers impervious to traditional marketing — "personalized and authentic, but inundated"</div>
+          <div class="pain-source">New Balance (Gong)</div>
+        </div>
+      </div>
+      <div class="pain-row">
+        <i class="ti ti-report-analytics pain-icon" aria-hidden="true"></i>
+        <div>
+          <div class="pain-text">Systems siloed — "integrating new systems but not thinking macro"</div>
+          <div class="pain-source">New Balance (Gong) &amp; Columbia (Slack)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <h3>Internal struggles communicating DashLX</h3>
+    <div class="messaging-struggle-list">
+      <div class="struggle-row">
+        <i class="ti ti-alert-triangle struggle-icon" aria-hidden="true"></i>
+        <div class="struggle-text">"The existing North Face demo makes it worse. Its use cases make us look like tools they already have." — Adam Nash, Slack DM</div>
+      </div>
+      <div class="struggle-row">
+        <i class="ti ti-alert-triangle struggle-icon" aria-hidden="true"></i>
+        <div class="struggle-text">"Too much content; not enough wow moments. Risk: prospects focus on buttons and dials, not value." — Dustin reviewing demo, Slack DM</div>
+      </div>
+      <div class="struggle-row">
+        <i class="ti ti-alert-triangle struggle-icon" aria-hidden="true"></i>
+        <div class="struggle-text">"We need a structural fix... the field kit any rep needs to go kill. Stick figures with a path to the Mona Lisa." — Teymour to Adam, Slack DM</div>
+      </div>
+      <div class="struggle-row">
+        <i class="ti ti-alert-triangle struggle-icon" aria-hidden="true"></i>
+        <div class="struggle-text">"No one states the value proposition consistently — even internally." — Tamar, BiWeekly Top of Funnel, Gong</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <h3>What DashLX gets confused with</h3>
+    <div class="insight-grid">
+      <div class="insight-card">
+        <div class="label">Confused with</div>
+        <div class="value" style="font-size: 14px;">Wear test platform</div>
+        <div class="sub">Like MeshOne/Mesho — lululemon explicitly compared DashLX to Mesho's project-by-project model</div>
+      </div>
+      <div class="insight-card">
+        <div class="label">Confused with</div>
+        <div class="value" style="font-size: 14px;">BI tool</div>
+        <div class="sub">"Avoid making the UI look like another BI tool they already have" — Dustin</div>
+      </div>
+      <div class="insight-card">
+        <div class="label">Confused with</div>
+        <div class="value" style="font-size: 14px;">Data pipe</div>
+        <div class="sub">NB's first question: "Are you providing analysis or just data we have to analyze?"</div>
+      </div>
+      <div class="insight-card">
+        <div class="label">Confused with</div>
+        <div class="value" style="font-size: 14px;">Free add-on</div>
+        <div class="sub">Hoka: "EMEA should be free — we already pay for North America"</div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <div></div>
+      <button class="primary" onclick="goTo(1)">Continue to decisions <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- ======== STEP 1: CORE OBJECTIVE ======== -->
+<div class="slide-section" id="step1">
+  <div class="panel">
+    <div class="panel-header">
+      <div class="step-badge" id="badge1">2</div>
+      <div>
+        <h2>What must this demo primarily accomplish?</h2>
+        <div style="font-size: 13px; color: var(--color-text-secondary); margin-top: 2px;">The research identified two distinct gaps. Choose the primary one this artifact needs to close.</div>
+      </div>
+    </div>
+
+    <div class="quote-block">
+      "The near-term build is two reusable pieces: (1) one repeatable device-to-activation walkthrough showing LX data only we can produce, and (2) one-page additive-not-redundant framing — why LX sits beneath and beside paid acquisition, not on top of it."
+      <div class="attribution">— Adam Nash, Slack DM to Teymour</div>
+    </div>
+
+    <div class="options-grid" id="obj-options">
+      <div class="option-card" onclick="selectOption('obj', 0, this)">
+        <div class="check"><i class="ti ti-check" aria-hidden="true"></i></div>
+        <i class="ti ti-route option-icon" aria-hidden="true"></i>
+        <div class="option-title">Kill the demo gap</div>
+        <div class="option-desc">Show exactly how LX data flows from device connection to brand activation — the thing prospects can't currently visualize.</div>
+        <span class="evidence-tag">Adam Nash's #1 priority</span>
+      </div>
+      <div class="option-card" onclick="selectOption('obj', 1, this)">
+        <div class="check"><i class="ti ti-check" aria-hidden="true"></i></div>
+        <i class="ti ti-mirror option-icon" aria-hidden="true"></i>
+        <div class="option-title">Mirror the discovery call</div>
+        <div class="option-desc">Map what you heard in discovery directly to specific LX use cases — show the prospect their own pain, solved.</div>
+        <span class="evidence-tag">Dustin's "show not tell" approach</span>
+      </div>
+      <div class="option-card" onclick="selectOption('obj', 2, this)">
+        <div class="check"><i class="ti ti-check" aria-hidden="true"></i></div>
+        <i class="ti ti-urgent option-icon" aria-hidden="true"></i>
+        <div class="option-title">Manufacture urgency</div>
+        <div class="option-desc">Give the champion something they can take to their CEO/CMO — not "what DashLX is" but "why we can't wait."</div>
+        <span class="evidence-tag">Teymour's pipeline stall diagnosis</span>
+      </div>
+      <div class="option-card" onclick="selectOption('obj', 3, this)">
+        <div class="check"><i class="ti ti-check" aria-hidden="true"></i></div>
+        <i class="ti ti-layers-difference option-icon" aria-hidden="true"></i>
+        <div class="option-title">Prove LX is additive, not redundant</div>
+        <div class="option-desc">Show that DashLX sits beneath and beside the tools they own — Klaviyo, CRM, loyalty — not on top of them.</div>
+        <span class="evidence-tag">Craft deal pattern (Slack)</span>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button onclick="goTo(0)"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button>
+      <button class="primary" onclick="goTo(2)" id="btn1" disabled>Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- ======== STEP 2: FORMAT ======== -->
+<div class="slide-section" id="step2">
+  <div class="panel">
+    <div class="panel-header">
+      <div class="step-badge" id="badge2">3</div>
+      <div>
+        <h2>What format should the demo take?</h2>
+        <div style="font-size: 13px; color: var(--color-text-secondary); margin-top: 2px;">Each format has a different primary action the prospect takes. Pick the one that matches your objective.</div>
+      </div>
+    </div>
+
+    <div class="options-grid" id="fmt-options">
+      <div class="option-card" onclick="selectOption('fmt', 0, this)">
+        <div class="check"><i class="ti ti-check" aria-hidden="true"></i></div>
+        <i class="ti ti-cards option-icon" aria-hidden="true"></i>
+        <div class="option-title">Use-case card deck</div>
+        <div class="option-desc">Klaviyo-style trigger cards — each shows a specific LX data point that fires a real-world activation. Kart Recovery, Boston Marathon Finisher, Powder Day.</div>
+        <span class="evidence-tag">Cited as "killer differentiator" — Dustin</span>
+      </div>
+      <div class="option-card" onclick="selectOption('fmt', 1, this)">
+        <div class="check"><i class="ti ti-check" aria-hidden="true"></i></div>
+        <i class="ti ti-route-scan option-icon" aria-hidden="true"></i>
+        <div class="option-title">Device-to-activation flow</div>
+        <div class="option-desc">One linear walkthrough: device connects &rarr; LX data processed &rarr; signal fires &rarr; brand action executes. Show the black box.</div>
+        <span class="evidence-tag">Adam Nash's "demo gap" fix</span>
+      </div>
+      <div class="option-card" onclick="selectOption('fmt', 2, this)">
+        <div class="check"><i class="ti ti-check" aria-hidden="true"></i></div>
+        <i class="ti ti-arrows-left-right option-icon" aria-hidden="true"></i>
+        <div class="option-title">Before &amp; after member moments</div>
+        <div class="option-desc">5 consumer journey moments shown twice — without LX data, then with. Opt-in, post-purchase, mid-season, year-in-review, re-engagement.</div>
+        <span class="evidence-tag">UGG/Garrett approach — Dustin</span>
+      </div>
+      <div class="option-card" onclick="selectOption('fmt', 3, this)">
+        <div class="check"><i class="ti ti-check" aria-hidden="true"></i></div>
+        <i class="ti ti-file-description option-icon" aria-hidden="true"></i>
+        <div class="option-title">Pain-point mirror doc</div>
+        <div class="option-desc">A 1-2 page artifact generated post-discovery that maps what the prospect told you to specific LX capabilities and outcomes.</div>
+        <span class="evidence-tag">Adam Nash's "Disco &rarr; Stakeholder" artifact concept</span>
+        <span class="risk-tag">Needs personalization per deal</span>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button onclick="goTo(1)"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button>
+      <button class="primary" onclick="goTo(3)" id="btn2" disabled>Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- ======== STEP 3: TIMING ======== -->
+<div class="slide-section" id="step3">
+  <div class="panel">
+    <div class="panel-header">
+      <div class="step-badge" id="badge3">4</div>
+      <div>
+        <h2>When does the prospect see it?</h2>
+        <div style="font-size: 13px; color: var(--color-text-secondary); margin-top: 2px;">Teymour flagged that offering a demo before earning trust and showcasing DashLX is a mistake.</div>
+      </div>
+    </div>
+
+    <div class="quote-block">
+      "We're offering a demo without sharing much about ourselves... The offer might be better made after a deep discovery call, in a follow-up meeting where we recap what we heard and present an 'executive overview using their business case.'"
+      <div class="attribution">— Teymour, group DM</div>
+    </div>
+
+    <div class="options-grid" id="timing-options">
+      <div class="option-card" onclick="selectOption('timing', 0, this)">
+        <div class="check"><i class="ti ti-check" aria-hidden="true"></i></div>
+        <i class="ti ti-live-photo option-icon" aria-hidden="true"></i>
+        <div class="option-title">Live during discovery</div>
+        <div class="option-desc">Shown in the call itself as a tool to make discovery feel tangible — "let me show you what this looks like for a brand like yours."</div>
+        <span class="risk-tag">Risk: too early, not enough trust yet</span>
+      </div>
+      <div class="option-card" onclick="selectOption('timing', 1, this)">
+        <div class="check"><i class="ti ti-check" aria-hidden="true"></i></div>
+        <i class="ti ti-clock-24 option-icon" aria-hidden="true"></i>
+        <div class="option-title">Within 24 hours post-discovery</div>
+        <div class="option-desc">Sent as a follow-up — "based on what we talked through, here's exactly how LX data would work for you." Personalized to the call.</div>
+        <span class="evidence-tag">Recommended by research</span>
+      </div>
+      <div class="option-card" onclick="selectOption('timing', 2, this)">
+        <div class="check"><i class="ti ti-check" aria-hidden="true"></i></div>
+        <i class="ti ti-presentation option-icon" aria-hidden="true"></i>
+        <div class="option-title">Opens the stakeholder call</div>
+        <div class="option-desc">The first thing shown in meeting #2 — after discovery sets the context, this opens the bigger stakeholder presentation.</div>
+        <span class="evidence-tag">Natural fit: "establish value, then demo"</span>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button onclick="goTo(2)"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button>
+      <button class="primary" onclick="goTo(4)" id="btn3" disabled>Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- ======== STEP 4: PERSONALIZATION ======== -->
+<div class="slide-section" id="step4">
+  <div class="panel">
+    <div class="panel-header">
+      <div class="step-badge" id="badge4">5</div>
+      <div>
+        <h2>How deep does personalization go?</h2>
+        <div style="font-size: 13px; color: var(--color-text-secondary); margin-top: 2px;">Use-case cards are sport-specific by nature. How custom should the output be per deal?</div>
+      </div>
+    </div>
+
+    <div class="options-grid" id="pers-options">
+      <div class="option-card" onclick="selectOption('pers', 0, this)">
+        <div class="check"><i class="ti ti-check" aria-hidden="true"></i></div>
+        <i class="ti ti-world option-icon" aria-hidden="true"></i>
+        <div class="option-title">Category-level templates</div>
+        <div class="option-desc">3-4 templates by sport/category — Running, Snow, Cycling, Outdoor. Select the right one per prospect. Scalable, fast.</div>
+        <span class="evidence-tag">Dustin: "easy to build variants for cycling, mountaineering, skiing"</span>
+      </div>
+      <div class="option-card" onclick="selectOption('pers', 1, this)">
+        <div class="check"><i class="ti ti-check" aria-hidden="true"></i></div>
+        <i class="ti ti-building-store option-icon" aria-hidden="true"></i>
+        <div class="option-title">Brand + team function</div>
+        <div class="option-desc">Branded with the prospect's logo and tailored to their team — Marketing use cases vs. Product/Wear Test vs. Loyalty. One step up from template.</div>
+        <span class="evidence-tag">NB wanted to see "the dashboard outputs"</span>
+      </div>
+      <div class="option-card" onclick="selectOption('pers', 2, this)">
+        <div class="check"><i class="ti ti-check" aria-hidden="true"></i></div>
+        <i class="ti ti-target option-icon" aria-hidden="true"></i>
+        <div class="option-title">Pain-point mapped per deal</div>
+        <div class="option-desc">Every use case maps to something the prospect said in discovery. Takes 20-30 mins to configure but maximum relevance. Use for Tier 1 accounts.</div>
+        <span class="risk-tag">High effort — not scalable across all deals</span>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button onclick="goTo(3)"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button>
+      <button class="primary" onclick="goTo(5)" id="btn4" disabled>Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- ======== STEP 5: WOW MOMENT ======== -->
+<div class="slide-section" id="step5">
+  <div class="panel">
+    <div class="panel-header">
+      <div class="step-badge" id="badge5">6</div>
+      <div>
+        <h2>What's the single "I need that" moment?</h2>
+        <div style="font-size: 13px; color: var(--color-text-secondary); margin-top: 2px;">Every great demo has one scene where something clicks. What's the DashLX version?</div>
+      </div>
+    </div>
+
+    <div class="quote-block">
+      "Goal: prospects leave thinking 'I need that,' not 'that's interesting.' The Kart Recovery card with POV message was cited as the strongest example."
+      <div class="attribution">— Dustin's demo review notes, Slack DM</div>
+    </div>
+
+    <div class="options-grid" id="wow-options">
+      <div class="option-card" onclick="selectOption('wow', 0, this)">
+        <div class="check"><i class="ti ti-check" aria-hidden="true"></i></div>
+        <i class="ti ti-bolt option-icon" aria-hidden="true"></i>
+        <div class="option-title">The trigger fires</div>
+        <div class="option-desc">Show the exact moment a runner logs a 20-mile training week and a Klaviyo email sends automatically — because LX data detected it. Real-time cause and effect.</div>
+        <span class="evidence-tag">Device-to-activation clarity</span>
+      </div>
+      <div class="option-card" onclick="selectOption('wow', 1, this)">
+        <div class="check"><i class="ti ti-check" aria-hidden="true"></i></div>
+        <i class="ti ti-users option-icon" aria-hidden="true"></i>
+        <div class="option-title">The cohort reveals itself</div>
+        <div class="option-desc">Show a segment: "Runners who logged 40+ miles in high-altitude terrain, in the last 14 days." 2,847 people. Then show what you can do with them. That's the data they can't have today.</div>
+        <span class="evidence-tag">NB: "trove of data is super exciting"</span>
+      </div>
+      <div class="option-card" onclick="selectOption('wow', 2, this)">
+        <div class="check"><i class="ti ti-check" aria-hidden="true"></i></div>
+        <i class="ti ti-transform option-icon" aria-hidden="true"></i>
+        <div class="option-title">Before &amp; after the email</div>
+        <div class="option-desc">Same email campaign. Same segment. Without LX data: generic "just for you" copy. With LX data: "You logged 3 runs this week in wet conditions. Your Storm grip layer is waiting." CTR difference shown.</div>
+        <span class="evidence-tag">UGG/Garrett approach validated</span>
+      </div>
+      <div class="option-card" onclick="selectOption('wow', 3, this)">
+        <div class="check"><i class="ti ti-check" aria-hidden="true"></i></div>
+        <i class="ti ti-badge option-icon" aria-hidden="true"></i>
+        <div class="option-title">The consumer profile</div>
+        <div class="option-desc">Show a single anonymized LX profile — activity data, terrain, frequency, consistency — and ask "could your CRM build this today?" The silence is the wow moment.</div>
+        <span class="evidence-tag">NB framing: "behavioral identity not profile completeness"</span>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button onclick="goTo(4)"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button>
+      <button class="primary" onclick="goTo(6)" id="btn5" disabled>See recommendation <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- ======== STEP 6: RECOMMENDATION ======== -->
+<div class="slide-section" id="step6">
+  <div class="panel">
+    <div class="panel-header">
+      <div class="step-badge done">✓</div>
+      <div>
+        <h2>Your demo spec — ready for Claude Design</h2>
+        <div style="font-size: 13px; color: var(--color-text-secondary); margin-top: 2px;">Based on your selections and the research, here's what to build.</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom: 20px;">
+      <h3>Your selections</h3>
+      <div class="summary-selection" id="selectionSummary"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h3>Recommended demo architecture</h3>
+
+    <div class="spec-block">
+      <h4>The artifact</h4>
+      <div class="spec-item">
+        <div class="spec-label">Name</div>
+        <div class="spec-value" style="font-weight: 500;">LX Signal Brief — [Brand Name]</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-label">Format</div>
+        <div class="spec-value">Interactive HTML prototype — scrollable one-pager, no login required, built in Claude Design</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-label">Length</div>
+        <div class="spec-value">5 sections, &lt;5 min to consume</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-label">Deployed when</div>
+        <div class="spec-value">Sent within 24 hours of discovery call, as email attachment or link</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-label">Personalization</div>
+        <div class="spec-value">Branded with prospect logo, sport category selected, 2-3 pain points mapped from discovery call notes</div>
+      </div>
+    </div>
+
+    <div class="spec-block">
+      <h4>5-section structure for Claude Design</h4>
+      <div class="spec-item">
+        <div class="spec-label">Section 1</div>
+        <div class="spec-value"><strong>What we heard</strong> — 3 bullet recap of discovery. Shows you listened. Grounds everything in their words, not yours.</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-label">Section 2</div>
+        <div class="spec-value"><strong>The LX gap</strong> — 2-column: "what you can see today" vs. "what LX data unlocks." Specific to their sport. No generic claims.</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-label">Section 3</div>
+        <div class="spec-value"><strong>Use-case cards (2-3)</strong> — Sport-specific trigger cards. Each shows: the LX signal → the consumer insight → the activation it enables. The "wow" card goes here.</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-label">Section 4</div>
+        <div class="spec-value"><strong>Where LX fits in your stack</strong> — Simple diagram showing LX beneath and beside Klaviyo/CRM/loyalty. Explicit: this is additive, not a replacement.</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-label">Section 5</div>
+        <div class="spec-value"><strong>One metric we move</strong> — Name the specific number DashLX would change for them (email CTR, tester engagement, repeat purchase rate). Give them a proof slide for their CEO.</div>
+      </div>
+    </div>
+
+    <div class="spec-block">
+      <h4>The wow moment to build</h4>
+      <div id="wowRecommendation" style="font-size: 14px; padding: 4px 0;">
+        Based on the research, the highest-impact wow moment is <strong>a sport-specific use-case trigger card</strong> — show the exact LX signal that fires a real-world activation. The Kart Recovery card (cited by Dustin as the strongest) is the template: one athlete moment, one LX data point detected, one brand action that happens automatically.
+      </div>
+    </div>
+
+    <div class="spec-block">
+      <h4>What NOT to include (learned from failures)</h4>
+      <div class="spec-item">
+        <div class="spec-label" style="color: var(--color-coral-mid);">Avoid</div>
+        <div class="spec-value">The dashboard UI — "avoid making it look like another BI tool they already have"</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-label" style="color: var(--color-coral-mid);">Avoid</div>
+        <div class="spec-value">Conversion/tag-based features — "upsell territory post-close, not a sales hook"</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-label" style="color: var(--color-coral-mid);">Avoid</div>
+        <div class="spec-value">Showing the admin view — "read-only, rolling out Q1" — don't demo what's not polished</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-label" style="color: var(--color-coral-mid);">Avoid</div>
+        <div class="spec-value">TNF demo use cases — they make DashLX look like tools the prospect already has</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-label" style="color: var(--color-coral-mid);">Avoid</div>
+        <div class="spec-value">Generic lived experience language — "tracking a run isn't lived experience, it's one hundredth of it" (internal Gong)</div>
+      </div>
+    </div>
+
+    <div class="spec-block">
+      <h4>Variants to build first (prioritized by pipeline)</h4>
+      <div class="spec-item">
+        <div class="spec-label">Variant 1</div>
+        <div class="spec-value">Running/footwear — covers New Balance, ASICS, Brooks, Scott, Altitude Sports</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-label">Variant 2</div>
+        <div class="spec-value">Outdoor/multi-sport — covers lululemon, Columbia, North Face, Patagonia, Vuori</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-label">Variant 3</div>
+        <div class="spec-value">Snow/seasonal — covers Burton, Scott, Primaloft brand partners</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div style="background: var(--color-purple-light); border-radius: var(--radius-lg); padding: 16px 20px; margin-top: 4px;">
+      <div style="font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-purple-dark); margin-bottom: 8px;">The single most important thing</div>
+      <div style="font-size: 14px; color: var(--color-purple-dark); line-height: 1.6;">
+        The demo must answer the champion's internal selling problem, not just the technical question. The prospect isn't just wondering "how does LX work?" — they're wondering "how do I explain to my CMO why we're spending $35K on this instead of more paid acquisition?" Section 5 (one metric we move) exists entirely for that conversation.
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button onclick="goTo(5)"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button>
+      <button class="primary" onclick="window.print()"><i class="ti ti-printer" aria-hidden="true"></i> Save / print spec</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- end #app -->
+
+<script>
+const state = { obj: null, fmt: null, timing: null, pers: null, wow: null };
+const selectionLabels = {
+  obj: ['Kill the demo gap', 'Mirror the discovery call', 'Manufacture urgency', 'LX is additive, not redundant'],
+  fmt: ['Use-case card deck', 'Device-to-activation flow', 'Before & after member moments', 'Pain-point mirror doc'],
+  timing: ['Live during discovery', 'Within 24 hours post-discovery', 'Opens stakeholder call'],
+  pers: ['Category-level templates', 'Brand + team function', 'Pain-point mapped per deal'],
+  wow: ['The trigger fires', 'The cohort reveals itself', 'Before & after the email', 'The consumer profile']
+};
+const btnMap = { 1: 'btn1', 2: 'btn2', 3: 'btn3', 4: 'btn4', 5: 'btn5' };
+const stateKey = { 1: 'obj', 2: 'fmt', 3: 'timing', 4: 'pers', 5: 'wow' };
+
+let currentStep = 0;
+const totalSteps = 7;
+
+function goTo(step) {
+  document.getElementById('step' + currentStep).classList.remove('active');
+  document.getElementById('step' + step).classList.add('active');
+  currentStep = step;
+  updateProgress();
+  if (step === 6) buildSummary();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateProgress() {
+  for (let i = 0; i < 6; i++) {
+    const el = document.getElementById('pb' + i);
+    if (!el) continue;
+    if (i < currentStep) { el.className = 'progress-step done'; }
+    else if (i === currentStep) { el.className = 'progress-step active'; }
+    else { el.className = 'progress-step'; }
+  }
+  const label = document.getElementById('progressLabel');
+  if (currentStep === 0) label.textContent = 'Context';
+  else if (currentStep === 6) label.textContent = 'Spec ready';
+  else label.textContent = 'Step ' + currentStep + ' of 5';
+}
+
+function selectOption(key, idx, el) {
+  state[key] = idx;
+  const grid = el.closest('.options-grid');
+  grid.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  const stepNum = Object.keys(stateKey).find(k => stateKey[k] === key);
+  if (stepNum && document.getElementById(btnMap[stepNum])) {
+    document.getElementById(btnMap[stepNum]).disabled = false;
+  }
+}
+
+function buildSummary() {
+  const container = document.getElementById('selectionSummary');
+  container.innerHTML = '';
+  const icons = { obj: 'ti-target', fmt: 'ti-layout-cards', timing: 'ti-clock', pers: 'ti-adjustments', wow: 'ti-bolt' };
+  const keyNames = { obj: 'Objective', fmt: 'Format', timing: 'Timing', pers: 'Personalization', wow: 'Wow moment' };
+  Object.keys(state).forEach(k => {
+    if (state[k] !== null) {
+      const pill = document.createElement('span');
+      pill.className = 'selection-pill';
+      pill.innerHTML = '<i class="ti ' + icons[k] + '" style="font-size:14px" aria-hidden="true"></i> <span style="color:var(--color-purple-dark);font-size:11px;opacity:0.7">' + keyNames[k] + ':</span> ' + selectionLabels[k][state[k]];
+      container.appendChild(pill);
+    }
+  });
+
+  if (state.wow !== null) {
+    const wowTexts = [
+      'Build the <strong>trigger-fires moment</strong>: show a runner logging a training week → Klaviyo email sends automatically because LX detected it. One cause, one effect, real data. This is the "I need that" moment because it shows the automation no other tool creates.',
+      'Build the <strong>cohort reveal</strong>: show a segment no CRM can build — "runners who logged 40+ miles in high-altitude terrain, last 14 days." The specificity is the wow. Then show what activations that unlocks.',
+      'Build the <strong>before/after email comparison</strong>: same campaign, same segment, two versions. Generic copy vs. LX-powered copy. Let the CTR difference close the argument. Inspired by the UGG/Garrett approach Dustin validated.',
+      'Build the <strong>LX consumer profile</strong>: a single anonymized profile showing all behavioral data a CRM can\'t capture. Let the prospect sit with the question: "could your stack build this today?" The silence closes it.'
+    ];
+    document.getElementById('wowRecommendation').innerHTML = 'Based on your selection: ' + wowTexts[state.wow];
+  }
+}
+
+updateProgress();
+</script>
+
+</body>
+</html>
